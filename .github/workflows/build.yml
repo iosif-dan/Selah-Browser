@@ -89,7 +89,12 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Check formatting
-        run: clang-format --dry-run --Werror main.cpp tests/core_tests.cpp
+        shell: bash
+        run: |
+          git ls-files -z -- '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hh' '*.hpp' '*.hxx' \
+            ':(exclude)third_party/**' ':(exclude)external/**' ':(exclude)vendor/**' \
+            ':(exclude)build/**' ':(exclude)importedcontent/**' |
+            xargs -0 -r clang-format --dry-run --Werror
 
       - name: Run clang-tidy
         run: clang-tidy -p build main.cpp
