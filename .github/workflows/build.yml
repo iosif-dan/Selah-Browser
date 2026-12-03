@@ -23,9 +23,17 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
+            qt-arch: linux_gcc_64
+            cmake-generator: Ninja
+            cmake-args: -DCMAKE_BUILD_TYPE=Release
             artifact-name: selah-linux
+            artifact-path: build/appSelah_Browser
           - os: windows-2022
+            qt-arch: win64_msvc2022_64
+            cmake-generator: Visual Studio 17 2022
+            cmake-args: -A x64
             artifact-name: selah-windows
+            artifact-path: build/Release/appSelah_Browser.exe
 
     steps:
       - name: Check out source
@@ -35,21 +43,20 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.10.0'
+          arch: ${{ matrix.qt-arch }}
           cache: true
           install-deps: ${{ runner.os == 'Linux' }}
 
       - name: Configure CMake
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -G "${{ matrix.cmake-generator }}" ${{ matrix.cmake-args }}
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --config Release --parallel
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: |
-            build/appSelah_Browser
-            build/appSelah_Browser.exe
+          path: ${{ matrix.artifact-path }}
           if-no-files-found: error
           retention-days: 14
