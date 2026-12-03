@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v clang-format >/dev/null 2>&1; then
+    echo "error: clang-format is required to commit C++ changes." >&2
+    echo "Install clang-format and try again." >&2
+    exit 1
+fi
+
+formatted=0
+
+while IFS= read -r -d '' file; do
+    case "$file" in
+        third_party/*|external/*|vendor/*|build/*|importedcontent/*)
+            continue
+            ;;
+        *.c|*.cc|*.cpp|*.cxx|*.h|*.hh|*.hpp|*.hxx)
+            ;;
+        *)
+            continue
+            ;;
+    esac
+
+    clang-format -i "$file"
+    git add -- "$file"
+    printf 'Formatted: %s\n' "$file"
+    formatted=$((formatted + 1))
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if (( formatted > 0 )); then
+    printf 'clang-format updated %d staged file(s).\n' "$formatted"
+fi
