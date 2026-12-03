@@ -35,7 +35,6 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.10.0'
-          modules: qtdeclarative
           cache: true
           install-deps: ${{ runner.os == 'Linux' }}
 
