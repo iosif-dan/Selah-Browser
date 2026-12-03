@@ -53,6 +53,9 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      - name: Run unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
@@ -60,3 +63,36 @@ jobs:
           path: ${{ matrix.artifact-path }}
           if-no-files-found: error
           retention-days: 14
+
+  code-quality:
+    name: Code quality (Ubuntu)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy clang-format
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.0'
+          arch: linux_gcc_64
+          cache: true
+          install-deps: true
+
+      - name: Configure CMake
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Check formatting
+        run: clang-format --dry-run --Werror main.cpp tests/core_tests.cpp
+
+      - name: Run clang-tidy
+        run: clang-tidy -p build main.cpp
+
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
