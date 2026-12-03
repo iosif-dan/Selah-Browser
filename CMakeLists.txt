@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 
 project(Selah_Browser VERSION 0.1 LANGUAGES CXX)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -45,3 +47,7 @@ install(TARGETS appSelah_Browser
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
